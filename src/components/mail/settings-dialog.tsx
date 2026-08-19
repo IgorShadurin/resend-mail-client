@@ -1,6 +1,5 @@
 "use client";
 
-import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,6 +9,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { MailSettings } from "@/components/mail/types";
+import type { Theme } from "@/components/mail/theme";
+import { useTheme } from "@/components/mail/use-theme";
+import { cn } from "@/lib/utils";
+
+const THEME_OPTIONS: { value: Theme; label: string }[] = [
+  { value: "light", label: "Day" },
+  { value: "dark", label: "Night" },
+  { value: "system", label: "Match system" },
+];
 
 type SettingsDialogProps = {
   open: boolean;
@@ -19,16 +27,42 @@ type SettingsDialogProps = {
 };
 
 export function SettingsDialog(props: SettingsDialogProps) {
+  const { theme, setTheme } = useTheme();
+
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Settings</DialogTitle>
         </DialogHeader>
-        <label className="flex cursor-pointer items-start gap-3 rounded-[8px] border p-3">
+
+        <div className="border-t border-rule pt-4">
+          <span className="spine-label">Paper</span>
+          <div className="mt-2 flex border border-rule">
+            {THEME_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={theme === option.value}
+                onClick={() => setTheme(option.value)}
+                className={cn(
+                  "flex-1 border-r border-rule px-2 py-2 text-[13px] last:border-r-0 transition-colors",
+                  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+                  theme === option.value
+                    ? "bg-ink font-medium text-leaf"
+                    : "hover:bg-row-hover",
+                )}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <label className="mt-5 flex items-start gap-3 border-t border-rule pt-4">
           <input
             type="checkbox"
-            className="mt-1 size-4 cursor-pointer accent-blue-600"
+            className="mt-0.5 size-4 accent-[var(--ink)]"
             checked={props.settings.autoCheckEnabled}
             onChange={(event) => props.onSettingsChange({
               ...props.settings,
@@ -36,19 +70,15 @@ export function SettingsDialog(props: SettingsDialogProps) {
             })}
           />
           <span className="min-w-0">
-            <span className="flex items-center gap-2 text-sm font-medium">
-              <RefreshCw className="size-4 text-muted-foreground" />
-              Check mail every minute
-            </span>
-            <span className="mt-1 block text-xs leading-5 text-muted-foreground">
-              Runs quietly in the background for the active folder.
+            <span className="block text-sm">Check for new mail every minute</span>
+            <span className="mt-0.5 block text-[13px] text-graphite">
+              Applies to the mailbox you have open.
             </span>
           </span>
         </label>
+
         <DialogFooter>
-          <Button className="cursor-pointer" onClick={() => props.onOpenChange(false)}>
-            Done
-          </Button>
+          <Button onClick={() => props.onOpenChange(false)}>Done</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

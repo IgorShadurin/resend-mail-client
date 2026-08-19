@@ -1,17 +1,56 @@
 "use client";
 
 import type { MailAccount } from "@/components/mail/types";
-import type { MailSettings } from "@/components/mail/types";
+import type { MailSettings, PaneLayout } from "@/components/mail/types";
 
 const STORAGE_KEY = "resend-mail-client.accounts.v1";
 const ACTIVE_KEY = "resend-mail-client.active-account.v1";
 const READ_STATE_KEY = "resend-mail-client.read-state.v1";
 const MANUAL_SENT_STATE_KEY = "resend-mail-client.manual-sent-state.v1";
 const SETTINGS_KEY = "resend-mail-client.settings.v1";
+const LAYOUT_KEY = "resend-mail-client.layout.v1";
 
 export const DEFAULT_SETTINGS: MailSettings = {
   autoCheckEnabled: true,
 };
+
+export const SPINE_BOUNDS = { min: 180, max: 420 };
+export const LIST_BOUNDS = { min: 260, max: 640 };
+
+export const DEFAULT_LAYOUT: PaneLayout = {
+  spine: 236,
+  list: 352,
+};
+
+function clamp(value: number, bounds: { min: number; max: number }): number {
+  return Math.min(bounds.max, Math.max(bounds.min, Math.round(value)));
+}
+
+export function loadLayout(): PaneLayout {
+  if (typeof window === "undefined") return DEFAULT_LAYOUT;
+  const value = window.localStorage.getItem(LAYOUT_KEY);
+  if (!value) return DEFAULT_LAYOUT;
+
+  try {
+    const parsed = JSON.parse(value);
+    return {
+      spine: clamp(
+        typeof parsed?.spine === "number" ? parsed.spine : DEFAULT_LAYOUT.spine,
+        SPINE_BOUNDS,
+      ),
+      list: clamp(
+        typeof parsed?.list === "number" ? parsed.list : DEFAULT_LAYOUT.list,
+        LIST_BOUNDS,
+      ),
+    };
+  } catch {
+    return DEFAULT_LAYOUT;
+  }
+}
+
+export function saveLayout(layout: PaneLayout) {
+  window.localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+}
 
 function safeParseAccounts(value: string | null): MailAccount[] {
   if (!value) return [];

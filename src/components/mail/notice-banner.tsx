@@ -13,17 +13,18 @@ export function NoticeBanner(props: NoticeBannerProps) {
   if (!props.error && !props.notice) return null;
 
   return (
-    <div className="absolute left-4 right-4 top-3 z-10 flex items-center justify-between rounded-[8px] border bg-white px-4 py-2 text-sm shadow-sm">
-      <span className={props.error ? "text-destructive" : "text-emerald-700"}>
-        {props.error || props.notice}
-      </span>
-      <Button
-        size="icon"
-        variant="ghost"
-        className="size-7 cursor-pointer"
-        onClick={props.onClose}
-      >
-        <X className="size-4" />
+    <div
+      role="status"
+      className="absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3 border-b border-rule bg-stock px-6 py-2"
+    >
+      <p className="flex min-w-0 items-baseline gap-2 text-[13px]">
+        <span className="spine-label shrink-0">{props.error ? "Error" : "Done"}</span>
+        <span className={props.error ? "text-post" : undefined}>
+          {props.error || props.notice}
+        </span>
+      </p>
+      <Button size="icon-xs" variant="ghost" onClick={props.onClose} aria-label="Dismiss">
+        <X className="size-3.5" />
       </Button>
     </div>
   );

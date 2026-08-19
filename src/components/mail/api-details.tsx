@@ -1,6 +1,5 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { AccountInfo, EmailDetail } from "@/lib/resend/types";
 import { bytes } from "@/components/mail/format";
@@ -13,111 +12,77 @@ type ApiDetailsProps = {
 export function ApiDetails({ accountInfo, message }: ApiDetailsProps) {
   return (
     <ScrollArea className="h-full">
-      <div className="space-y-6 p-4 text-sm">
-        <section>
-          <h3 className="mb-3 font-semibold">Account</h3>
+      <div className="space-y-8 p-5">
+        <Block title="Account">
           {!accountInfo ? (
-            <p className="text-muted-foreground">No API account details loaded.</p>
+            <Empty>Nothing loaded yet.</Empty>
           ) : (
-            <div className="space-y-3">
-              <div className="rounded-[8px] border p-3">
-                <div className="text-xs text-muted-foreground">Suggested sender</div>
-                <div className="mt-1 break-all font-medium">
-                  {accountInfo.suggestedFrom || "Not available"}
-                </div>
-              </div>
-              <div>
-                <div className="mb-2 text-xs font-medium uppercase text-muted-foreground">
-                  Domains
-                </div>
-                <div className="space-y-2">
-                  {accountInfo.domains.map((domain) => (
-                    <div key={domain.id} className="rounded-[8px] border p-3">
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="font-medium">{domain.name}</span>
-                        <Badge variant={domain.status === "verified" ? "default" : "secondary"}>
-                          {domain.status}
-                        </Badge>
-                      </div>
-                      <div className="mt-2 text-xs text-muted-foreground">
-                        sending: {domain.sending} · receiving: {domain.receiving}
-                      </div>
-                    </div>
-                  ))}
-                  {accountInfo.domains.length === 0 ? (
-                    <p className="text-muted-foreground">No domains returned.</p>
-                  ) : null}
-                </div>
-              </div>
-              <div>
-                <div className="mb-2 text-xs font-medium uppercase text-muted-foreground">
-                  API keys
-                </div>
-                <div className="space-y-2">
-                  {accountInfo.apiKeys.map((key) => (
-                    <div key={key.id} className="rounded-[8px] border p-3">
-                      <div className="font-medium">{key.name}</div>
-                      <div className="mt-1 text-xs text-muted-foreground">{key.id}</div>
-                    </div>
-                  ))}
-                  {accountInfo.apiKeys.length === 0 ? (
-                    <p className="text-muted-foreground">No key metadata returned.</p>
-                  ) : null}
-                </div>
-              </div>
-            </div>
+            <>
+              <Row label="Sender" value={accountInfo.suggestedFrom || "none set"} />
+              {accountInfo.domains.map((domain) => (
+                <Row
+                  key={domain.id}
+                  label={domain.name}
+                  value={`${domain.status} · sends ${domain.sending} · receives ${domain.receiving}`}
+                />
+              ))}
+              {accountInfo.domains.length === 0 ? <Empty>No domains on this key.</Empty> : null}
+              {accountInfo.apiKeys.map((key) => (
+                <Row key={key.id} label={key.name} value={key.id} />
+              ))}
+            </>
           )}
-        </section>
+        </Block>
 
-        <section>
-          <h3 className="mb-3 font-semibold">Message</h3>
+        <Block title="Message">
           {!message ? (
-            <p className="text-muted-foreground">Select an email to inspect message data.</p>
+            <Empty>Open a message to see its record.</Empty>
           ) : (
-            <div className="space-y-3">
-              <InfoRow label="ID" value={message.id} />
-              <InfoRow label="Message-ID" value={message.messageId || "Not available"} />
-              <InfoRow label="Raw MIME" value={message.rawDownloadUrl || "Not available"} />
-              <div>
-                <div className="mb-2 text-xs font-medium uppercase text-muted-foreground">
-                  Attachments
-                </div>
-                {message.attachments.length === 0 ? (
-                  <p className="text-muted-foreground">No attachments.</p>
-                ) : (
-                  <div className="space-y-2">
-                    {message.attachments.map((attachment) => (
-                      <div key={attachment.id} className="rounded-[8px] border p-3">
-                        <div className="font-medium">{attachment.filename || attachment.id}</div>
-                        <div className="text-xs text-muted-foreground">
-                          {attachment.contentType} · {bytes(attachment.size)}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-              <div>
-                <div className="mb-2 text-xs font-medium uppercase text-muted-foreground">
-                  Headers
-                </div>
-                <pre className="max-h-64 overflow-auto rounded-[8px] bg-muted p-3 text-xs">
-                  {JSON.stringify(message.headers, null, 2)}
-                </pre>
-              </div>
-            </div>
+            <>
+              <Row label="Id" value={message.id} />
+              <Row label="Message-Id" value={message.messageId || "none"} />
+              <Row label="Raw MIME" value={message.rawDownloadUrl || "none"} />
+              {message.attachments.map((attachment) => (
+                <Row
+                  key={attachment.id}
+                  label={attachment.filename || attachment.id}
+                  value={`${attachment.contentType} · ${bytes(attachment.size)}`}
+                />
+              ))}
+            </>
           )}
-        </section>
+        </Block>
+
+        {message ? (
+          <Block title="Headers">
+            <pre className="docket max-h-72 overflow-auto whitespace-pre-wrap bg-stock p-3 leading-5">
+              {JSON.stringify(message.headers, null, 2)}
+            </pre>
+          </Block>
+        ) : null}
       </div>
     </ScrollArea>
   );
 }
 
-function InfoRow({ label, value }: { label: string; value: string }) {
+function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-[8px] border p-3">
-      <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="mt-1 break-all font-medium">{value}</div>
+    <section>
+      <h3 className="spine-label border-b border-rule pb-2">{title}</h3>
+      <div className="pt-1">{children}</div>
+    </section>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 border-b border-rule py-2">
+      <span className="docket truncate text-graphite">{label}</span>
+      <span className="docket break-all">{value}</span>
     </div>
   );
+}
+
+function Empty({ children }: { children: React.ReactNode }) {
+  return <p className="py-2 text-sm text-graphite">{children}</p>;
 }
