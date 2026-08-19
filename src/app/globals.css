@@ -178,6 +178,27 @@
   }
 }
 
+/* The list pane only takes its dragged width once the panes sit side by side. */
+.list-pane {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .list-pane {
+    width: var(--list-width);
+  }
+}
+
+/* While a pane is being dragged, nothing else should select or flicker. */
+body.is-resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+body.is-resizing * {
+  cursor: col-resize !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

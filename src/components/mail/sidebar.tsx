@@ -60,7 +60,7 @@ export function Sidebar(props: SidebarProps) {
       </div>
 
       <div className="spine-label px-4 pb-2 pt-5">Accounts</div>
-      <div className="flex-1 overflow-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         {props.accounts.map((account) => {
           const selected = account.id === props.activeAccountId;
           return (
@@ -94,7 +94,7 @@ export function Sidebar(props: SidebarProps) {
         })}
       </div>
 
-      <div className="flex items-center gap-1 border-t border-rule p-2">
+      <div className="flex shrink-0 items-center gap-1 border-t border-rule p-2">
         <Button size="sm" variant="ghost" className="flex-1 justify-start" onClick={props.onAddAccount}>
           <Plus className="size-3.5" />
           Add account

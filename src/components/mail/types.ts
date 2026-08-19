@@ -20,6 +20,11 @@ export type MailSettings = {
   autoCheckEnabled: boolean;
 };
 
+export type PaneLayout = {
+  spine: number;
+  list: number;
+};
+
 export type MailState = {
   accounts: MailAccount[];
   activeAccountId: string | null;

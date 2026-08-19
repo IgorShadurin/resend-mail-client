@@ -45,8 +45,8 @@ export function MessageList(props: MessageListProps) {
       : `${props.messages.length} held`;
 
   return (
-    <section className="flex h-full w-full flex-col border-r border-rule bg-leaf">
-      <header className="border-b border-rule px-4 py-3">
+    <section className="flex h-full min-h-0 w-full flex-col border-r border-rule bg-leaf">
+      <header className="shrink-0 border-b border-rule px-4 py-3">
         {/* Below md the spine is gone, so the mailbox switch lives here. */}
         <div className="mb-3 flex items-center justify-between gap-2 md:hidden">
           <div className="flex border border-rule">
@@ -56,7 +56,7 @@ export function MessageList(props: MessageListProps) {
                 onClick={() => props.onMailboxChange?.(box)}
                 aria-current={props.mailbox === box ? "page" : undefined}
                 className={cn(
-                  "border-r border-rule px-3 py-1 text-[13px] last:border-r-0",
+                  "border-r border-rule px-3.5 py-2 text-[13px] last:border-r-0 md:py-1",
                   props.mailbox === box ? "bg-ink font-medium text-leaf" : "text-graphite",
                 )}
               >
@@ -64,20 +64,23 @@ export function MessageList(props: MessageListProps) {
               </button>
             ))}
           </div>
-          <Button size="icon-sm" variant="ghost" onClick={props.onShowSettings} aria-label="Settings">
-            <Settings className="size-3.5" />
+          <Button size="icon" variant="ghost" onClick={props.onShowSettings} aria-label="Settings">
+            <Settings className="size-4" />
           </Button>
         </div>
 
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 className="text-base font-semibold tracking-tight">
-            {props.mailbox === "inbox" ? "Inbox" : "Sent"}
-          </h2>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="hidden text-base font-semibold tracking-tight md:block">
+              {props.mailbox === "inbox" ? "Inbox" : "Sent"}
+            </h2>
+            <p className="docket text-graphite md:mt-0.5">{tally}</p>
+          </div>
           {props.mailbox === "inbox" && unreadCount > 0 ? (
             <Button
               size="xs"
               variant="ghost"
-              className="text-graphite"
+              className="-mt-1 h-8 shrink-0 px-2 text-graphite md:mt-0 md:h-6"
               disabled={props.loading}
               onClick={props.onMarkAllRead}
             >
@@ -85,7 +88,6 @@ export function MessageList(props: MessageListProps) {
             </Button>
           ) : null}
         </div>
-        <p className="docket mt-0.5 text-graphite">{tally}</p>
 
         <div className="relative mt-3">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-graphite" />
@@ -94,12 +96,13 @@ export function MessageList(props: MessageListProps) {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search sender or subject"
             aria-label="Search mail"
-            className="h-8 border-rule bg-stock pl-8 text-[13px] placeholder:text-graphite"
+            type="search"
+            className="h-9 border-rule bg-stock pl-8 text-[13px] placeholder:text-graphite md:h-8"
           />
         </div>
       </header>
 
-      <ScrollArea className="flex-1">
+      <ScrollArea className="min-h-0 flex-1 overscroll-contain">
         {props.loading ? <LoadingRows /> : null}
 
         {!props.loading && visibleMessages.length === 0 ? (
@@ -135,7 +138,7 @@ export function MessageList(props: MessageListProps) {
                   unread ? "bg-post" : manuallySent ? "bg-air" : "bg-transparent",
                 )}
               />
-              <span className="min-w-0 flex-1 py-2.5">
+              <span className="min-w-0 flex-1 py-3 md:py-2.5">
                 <span className="flex items-baseline justify-between gap-2">
                   <span className={cn("truncate text-[13px]", unread ? "font-semibold" : "text-graphite")}>
                     {counterparty}

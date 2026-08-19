@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Loader2, Mail, MailOpen, Paperclip } from "lucide-react";
+import { ArrowLeft, Info, Loader2, Mail, MailOpen, Paperclip } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -51,38 +51,52 @@ export function MessageView(props: MessageViewProps) {
   const handledDomain = domainOf(outbound ? message.from : message.to[0] || message.from);
 
   return (
-    <section className="flex h-full flex-1 flex-col bg-leaf">
-      <header className="flex items-start justify-between gap-4 border-b border-rule px-6 py-4">
+    <section className="flex h-full min-h-0 flex-1 flex-col bg-leaf">
+      <header className="flex shrink-0 items-start justify-between gap-3 border-b border-rule px-4 py-3 md:gap-4 md:px-6 md:py-4">
         <Button
-          size="icon-sm"
+          size="icon"
           variant="ghost"
-          className="-ml-1 shrink-0 md:hidden"
+          className="-ml-1.5 shrink-0 md:hidden"
           onClick={props.onBack}
           aria-label="Back to list"
         >
           <ArrowLeft className="size-4" />
         </Button>
-        <h1 className="min-w-0 flex-1 text-[22px] font-semibold leading-tight tracking-tight">
+        <h1 className="min-w-0 flex-1 text-[17px] font-semibold leading-tight tracking-tight md:text-[22px]">
           {message.subject || "(no subject)"}
         </h1>
-        <div className="flex shrink-0 items-center gap-1">
+        {/* Narrow screens keep the same actions, reduced to their icons. */}
+        <div className="flex shrink-0 items-center gap-0.5 md:gap-1">
           {!outbound ? (
-            <Button size="sm" variant="ghost" onClick={props.onToggleRead}>
-              {props.isRead ? <Mail className="size-3.5" /> : <MailOpen className="size-3.5" />}
-              {props.isRead ? "Mark unread" : "Mark read"}
+            <Button
+              size="sm"
+              variant="ghost"
+              className="size-8 p-0 md:h-7 md:w-auto md:px-2.5"
+              onClick={props.onToggleRead}
+              aria-label={props.isRead ? "Mark unread" : "Mark read"}
+            >
+              {props.isRead ? <Mail className="size-4 md:size-3.5" /> : <MailOpen className="size-4 md:size-3.5" />}
+              <span className="hidden md:inline">{props.isRead ? "Mark unread" : "Mark read"}</span>
             </Button>
           ) : null}
-          <Button size="sm" variant="ghost" onClick={props.onShowInfo}>
-            Account
+          <Button
+            size="sm"
+            variant="ghost"
+            className="size-8 p-0 md:h-7 md:w-auto md:px-2.5"
+            onClick={props.onShowInfo}
+            aria-label="Account and message record"
+          >
+            <Info className="size-4 md:hidden" />
+            <span className="hidden md:inline">Account</span>
           </Button>
         </div>
       </header>
 
-      <ScrollArea className="flex-1">
-        <div className="mx-auto max-w-[46rem] px-6 py-6">
+      <ScrollArea className="min-h-0 flex-1 overscroll-contain">
+        <div className="mx-auto max-w-[46rem] px-4 py-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:px-6 md:py-6">
           {/* The docket: everything the machine knows, stated plainly. */}
-          <div className="flex items-start justify-between gap-8 border-b border-rule pb-6">
-            <dl className="docket grid min-w-0 flex-1 grid-cols-[3.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5">
+          <div className="flex items-start justify-between gap-4 border-b border-rule pb-5 md:gap-8 md:pb-6">
+            <dl className="docket grid min-w-0 flex-1 grid-cols-[3.25rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 md:grid-cols-[3.5rem_minmax(0,1fr)]">
               <dt className="text-graphite">From</dt>
               <dd className="truncate">{emailAddress(message.from)}</dd>
               <dt className="text-graphite">To</dt>
@@ -112,21 +126,25 @@ export function MessageView(props: MessageViewProps) {
             </p>
           ) : null}
 
-          <Tabs defaultValue="text" className="pt-5">
+          <Tabs
+            key={message.id}
+            defaultValue={message.html ? "html" : "text"}
+            className="pt-5"
+          >
             <TabsList variant="line" className="h-auto gap-5 p-0">
-              <ReaderTab value="text">Text</ReaderTab>
               <ReaderTab value="html" disabled={!message.html}>HTML</ReaderTab>
+              <ReaderTab value="text">Text</ReaderTab>
             </TabsList>
-            <TabsContent value="text">
-              <pre className="letter mt-5 whitespace-pre-wrap">{bodyText}</pre>
-            </TabsContent>
             <TabsContent value="html">
               <iframe
                 title="Message HTML"
                 sandbox=""
                 srcDoc={message.html || ""}
-                className="mt-5 h-[560px] w-full border border-rule bg-white"
+                className="mt-5 h-[60vh] min-h-80 w-full border border-rule bg-white"
               />
+            </TabsContent>
+            <TabsContent value="text">
+              <pre className="letter mt-5 whitespace-pre-wrap break-words">{bodyText}</pre>
             </TabsContent>
           </Tabs>
 

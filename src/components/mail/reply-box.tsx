@@ -34,7 +34,7 @@ export function ReplyBox({ disabled, onSend }: ReplyBoxProps) {
         value={text}
         onChange={(event) => setText(event.target.value)}
         placeholder="Write your reply"
-        className="letter min-h-32 resize-y border-rule bg-stock/50 p-3"
+        className="letter min-h-32 w-full resize-y border-rule bg-stock/50 p-3"
         disabled={disabled || sending}
       />
       <div className="mt-3 flex justify-end">

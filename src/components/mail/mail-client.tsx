@@ -22,19 +22,25 @@ import { NoticeBanner } from "@/components/mail/notice-banner";
 import { SettingsDialog } from "@/components/mail/settings-dialog";
 import { Sidebar } from "@/components/mail/sidebar";
 import {
+  DEFAULT_LAYOUT,
   DEFAULT_SETTINGS,
+  LIST_BOUNDS,
+  SPINE_BOUNDS,
   loadActiveAccountId,
+  loadLayout,
   loadManualSentState,
   loadReadState,
   loadSettings,
   loadStoredAccounts,
   saveActiveAccountId,
+  saveLayout,
   saveManualSentState,
   saveReadState,
   saveSettings,
   saveStoredAccounts,
 } from "@/components/mail/storage";
-import type { MailAccount, MailSettings, MailState, Mailbox } from "@/components/mail/types";
+import type { MailAccount, MailSettings, MailState, Mailbox, PaneLayout } from "@/components/mail/types";
+import { PaneDivider } from "@/components/mail/pane-divider";
 
 const INITIAL_STATE: MailState = {
   accounts: [],
@@ -60,6 +66,7 @@ export function MailClient() {
   const [envAccount, setEnvAccount] = useState<EnvAccount | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [layout, setLayoutState] = useState<PaneLayout>(DEFAULT_LAYOUT);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [markAllReadOpen, setMarkAllReadOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -89,6 +96,15 @@ export function MailClient() {
     sent: state.mailbox === "sent" ? state.messages.length : null,
   };
   const hasSelection = Boolean(state.selectedMessage) || state.loadingMessage;
+
+  const setLayout = useCallback((next: PaneLayout) => {
+    setLayoutState(next);
+    saveLayout(next);
+  }, []);
+
+  useEffect(() => {
+    setLayoutState(loadLayout());
+  }, []);
 
   useEffect(() => {
     const stored = loadStoredAccounts();
@@ -346,6 +362,7 @@ export function MailClient() {
 
   return (
     <main className="flex h-dvh overflow-hidden bg-leaf text-foreground">
+      <div className="hidden h-full shrink-0 md:block" style={{ width: layout.spine }}>
       <Sidebar
         accounts={state.accounts}
         activeAccountId={state.activeAccountId}
@@ -359,7 +376,19 @@ export function MailClient() {
         onShowSettings={() => setSettingsOpen(true)}
         onRemoveAccount={removeAccount}
       />
-      <div className={cn("w-full shrink-0 md:w-[352px]", hasSelection && "hidden md:block")}>
+      </div>
+      <PaneDivider
+        label="the accounts pane"
+        value={layout.spine}
+        min={SPINE_BOUNDS.min}
+        max={SPINE_BOUNDS.max}
+        defaultValue={DEFAULT_LAYOUT.spine}
+        onChange={(spine) => setLayout({ ...layout, spine })}
+      />
+      <div
+        className={cn("list-pane h-full shrink-0", hasSelection && "hidden md:block")}
+        style={{ ["--list-width" as string]: `${layout.list}px` }}
+      >
       <MessageList
         messages={state.messages}
         selectedId={state.selectedMessage?.id}
@@ -373,7 +402,15 @@ export function MailClient() {
         onShowSettings={() => setSettingsOpen(true)}
       />
       </div>
-      <div className={cn("relative min-w-0 flex-1", hasSelection ? "flex" : "hidden md:flex")}>
+      <PaneDivider
+        label="the message list"
+        value={layout.list}
+        min={LIST_BOUNDS.min}
+        max={LIST_BOUNDS.max}
+        defaultValue={DEFAULT_LAYOUT.list}
+        onChange={(list) => setLayout({ ...layout, list })}
+      />
+      <div className={cn("relative min-h-0 min-w-0 flex-1", hasSelection ? "flex" : "hidden md:flex")}>
         <NoticeBanner
           error={state.error}
           notice={notice}

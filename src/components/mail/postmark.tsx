@@ -24,7 +24,7 @@ export function Postmark({ date, domain, direction }: PostmarkProps) {
   return (
     <svg
       viewBox="0 0 100 100"
-      className="size-[112px] shrink-0 -rotate-6 text-post opacity-90"
+      className="size-20 shrink-0 -rotate-6 text-post opacity-90 sm:size-24 md:size-[112px]"
       role="img"
       aria-label={`${direction} ${day} ${month} ${year} via ${domain}`}
     >
