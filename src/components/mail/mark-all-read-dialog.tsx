@@ -20,23 +20,21 @@ export function MarkAllReadDialog(props: MarkAllReadDialogProps) {
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Mark all as read?</DialogTitle>
+          <DialogTitle>Mark everything read?</DialogTitle>
         </DialogHeader>
         <p className="text-sm leading-6 text-muted-foreground">
-          This will mark all currently loaded inbox messages for this account as read
-          in this browser.
+          Every message loaded in this inbox is marked read. Read state lives in this
+          browser, so other devices keep their own.
         </p>
         <DialogFooter>
           <Button
-            className="cursor-pointer"
+           
             variant="outline"
             onClick={() => props.onOpenChange(false)}
           >
             Cancel
           </Button>
-          <Button className="cursor-pointer" onClick={props.onConfirm}>
-            Mark all as read
-          </Button>
+          <Button onClick={props.onConfirm}>Mark all read</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -18,6 +18,18 @@ export function formatDate(value: string): string {
   }).format(date);
 }
 
+export function fullDate(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+}
+
 export function stripHtml(html: string): string {
   return html
     .replace(/<br\s*\/?>/gi, "\n")
@@ -31,7 +43,27 @@ export function stripHtml(html: string): string {
 
 export function previewText(text?: string | null, html?: string | null): string {
   const value = text?.trim() || (html ? stripHtml(html) : "");
-  return value || "No preview available";
+  return value || "This message has no body.";
+}
+
+export function emailAddress(value: string): string {
+  const match = value.match(/<([^>]+)>/);
+  return (match?.[1] || value).trim();
+}
+
+export function domainOf(value: string): string {
+  const address = emailAddress(value);
+  return address.split("@")[1]?.trim() || address;
+}
+
+export function clockTime(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat(undefined, {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(date);
 }
 
 export function senderName(value: string): string {

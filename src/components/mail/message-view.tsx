@@ -1,14 +1,19 @@
 "use client";
 
-import { Info, Loader2, Mail, MailOpen, Paperclip } from "lucide-react";
+import { ArrowLeft, Loader2, Mail, MailOpen, Paperclip } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { EmailDetail } from "@/lib/resend/types";
 import type { Mailbox } from "@/components/mail/types";
-import { formatDate, previewText, senderName } from "@/components/mail/format";
+import {
+  domainOf,
+  emailAddress,
+  fullDate,
+  previewText,
+} from "@/components/mail/format";
 import { ReplyBox } from "@/components/mail/reply-box";
+import { Postmark } from "@/components/mail/postmark";
 
 type MessageViewProps = {
   message: EmailDetail | null;
@@ -19,136 +24,143 @@ type MessageViewProps = {
   onShowInfo: () => void;
   onToggleRead: () => void;
   onSendReply: (text: string) => Promise<void>;
+  onBack: () => void;
 };
 
 export function MessageView(props: MessageViewProps) {
   if (props.loading) {
     return (
-      <section className="flex h-screen flex-1 items-center justify-center bg-panel">
-        <Loader2 className="size-6 animate-spin text-muted-foreground" />
+      <section className="flex h-full flex-1 items-center justify-center bg-leaf">
+        <Loader2 className="size-5 animate-spin text-graphite" />
+        <span className="sr-only">Opening message</span>
       </section>
     );
   }
 
   if (!props.message) {
     return (
-      <section className="flex h-screen flex-1 items-center justify-center bg-panel p-8">
-        <div className="max-w-sm text-center">
-          <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-[8px] bg-muted">
-            <Mail className="size-7 text-muted-foreground" />
-          </div>
-          <h2 className="mb-2 text-lg font-semibold">Select a message</h2>
-          <p className="text-sm leading-6 text-muted-foreground">
-            Open an inbound email to read the thread, inspect API data, and reply.
-          </p>
-        </div>
+      <section className="flex h-full flex-1 items-center justify-center bg-leaf p-8">
+        <p className="docket text-graphite">no message open</p>
       </section>
     );
   }
 
-  const bodyText = previewText(props.message.text, props.message.html);
+  const message = props.message;
+  const outbound = props.mailbox === "sent";
+  const bodyText = previewText(message.text, message.html);
+  const handledDomain = domainOf(outbound ? message.from : message.to[0] || message.from);
 
   return (
-    <section className="flex h-screen flex-1 flex-col bg-panel">
-      <header className="flex min-h-16 items-center justify-between gap-4 border-b px-6">
-        <div className="min-w-0">
-          <h1 className="truncate text-xl font-semibold">{props.message.subject}</h1>
-          <div className="flex min-w-0 items-center gap-2">
-            <p className="truncate text-sm text-muted-foreground">
-              {props.mailbox === "sent"
-                ? `To ${props.message.to.join(", ")}`
-                : `From ${senderName(props.message.from)}`}
-            </p>
-            {props.isManuallySent ? (
-              <Badge className="shrink-0 bg-positive text-positive-foreground">Manually sent</Badge>
-            ) : null}
-          </div>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          {props.mailbox === "inbox" ? (
-            <Button
-              className="cursor-pointer"
-              variant="outline"
-              onClick={props.onToggleRead}
-            >
-              {props.isRead ? <Mail className="size-4" /> : <MailOpen className="size-4" />}
+    <section className="flex h-full flex-1 flex-col bg-leaf">
+      <header className="flex items-start justify-between gap-4 border-b border-rule px-6 py-4">
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          className="-ml-1 shrink-0 md:hidden"
+          onClick={props.onBack}
+          aria-label="Back to list"
+        >
+          <ArrowLeft className="size-4" />
+        </Button>
+        <h1 className="min-w-0 flex-1 text-[22px] font-semibold leading-tight tracking-tight">
+          {message.subject || "(no subject)"}
+        </h1>
+        <div className="flex shrink-0 items-center gap-1">
+          {!outbound ? (
+            <Button size="sm" variant="ghost" onClick={props.onToggleRead}>
+              {props.isRead ? <Mail className="size-3.5" /> : <MailOpen className="size-3.5" />}
               {props.isRead ? "Mark unread" : "Mark read"}
             </Button>
           ) : null}
-          <Button
-            className="cursor-pointer"
-            variant="outline"
-            onClick={props.onShowInfo}
-          >
-            <Info className="size-4" />
-            API info
+          <Button size="sm" variant="ghost" onClick={props.onShowInfo}>
+            Account
           </Button>
         </div>
       </header>
 
       <ScrollArea className="flex-1">
-        <article className="mx-auto max-w-4xl space-y-6 p-6">
-          <div className="rounded-[8px] border p-4">
-            <div className="mb-4 flex items-start justify-between gap-4">
-              <div className="min-w-0">
-                <div className="font-medium">
-                  {props.mailbox === "sent" ? props.message.to.join(", ") : props.message.from}
-                </div>
-                <div className="break-all text-sm text-muted-foreground">
-                  {props.mailbox === "sent"
-                    ? `from ${props.message.from}`
-                    : `to ${props.message.to.join(", ")}`}
-                </div>
-              </div>
-              <div className="shrink-0 text-sm text-muted-foreground">
-                {formatDate(props.message.createdAt)}
-              </div>
-            </div>
-
-            {props.message.attachmentsCount > 0 ? (
-              <div className="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
-                <Paperclip className="size-4" />
-                {props.message.attachmentsCount} attachment
-                {props.message.attachmentsCount === 1 ? "" : "s"}
-              </div>
-            ) : null}
-
-            <Tabs defaultValue="text">
-              <TabsList>
-                <TabsTrigger className="cursor-pointer" value="text">Text</TabsTrigger>
-                <TabsTrigger
-                  className="cursor-pointer"
-                  value="html"
-                  disabled={!props.message.html}
-                >
-                  HTML
-                </TabsTrigger>
-              </TabsList>
-              <TabsContent value="text">
-                <pre className="mt-4 whitespace-pre-wrap rounded-[8px] bg-panel text-sm leading-7">
-                  {bodyText}
-                </pre>
-              </TabsContent>
-              <TabsContent value="html">
-                <iframe
-                  title="Email HTML body"
-                  sandbox=""
-                  srcDoc={props.message.html || ""}
-                  className="mt-4 h-[520px] w-full rounded-[8px] border bg-panel"
-                />
-              </TabsContent>
-            </Tabs>
+        <div className="mx-auto max-w-[46rem] px-6 py-6">
+          {/* The docket: everything the machine knows, stated plainly. */}
+          <div className="flex items-start justify-between gap-8 border-b border-rule pb-6">
+            <dl className="docket grid min-w-0 flex-1 grid-cols-[3.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5">
+              <dt className="text-graphite">From</dt>
+              <dd className="truncate">{emailAddress(message.from)}</dd>
+              <dt className="text-graphite">To</dt>
+              <dd className="truncate">{message.to.map(emailAddress).join(", ")}</dd>
+              {message.replyTo.length > 0 ? (
+                <>
+                  <dt className="text-graphite">Reply to</dt>
+                  <dd className="truncate">{message.replyTo.map(emailAddress).join(", ")}</dd>
+                </>
+              ) : null}
+              <dt className="text-graphite">Date</dt>
+              <dd>{fullDate(message.createdAt)}</dd>
+              <dt className="text-graphite">Id</dt>
+              <dd className="truncate text-graphite">{message.id}</dd>
+            </dl>
+            <Postmark
+              date={message.createdAt}
+              domain={handledDomain}
+              direction={outbound ? "sent" : "received"}
+            />
           </div>
 
-          {props.mailbox === "inbox" ? (
-            <ReplyBox onSend={props.onSendReply} />
-          ) : (
-            <div className="rounded-[8px] border bg-muted/40 p-4 text-sm text-muted-foreground">
-              Replies are available for inbound messages.
-            </div>
-          )}
-        </article>
+          {message.attachmentsCount > 0 ? (
+            <p className="docket flex items-center gap-1.5 pt-4 text-graphite">
+              <Paperclip className="size-3" />
+              {message.attachmentsCount} attachment{message.attachmentsCount === 1 ? "" : "s"}
+            </p>
+          ) : null}
+
+          <Tabs defaultValue="text" className="pt-5">
+            <TabsList variant="line" className="h-auto gap-5 p-0">
+              <ReaderTab value="text">Text</ReaderTab>
+              <ReaderTab value="html" disabled={!message.html}>HTML</ReaderTab>
+            </TabsList>
+            <TabsContent value="text">
+              <pre className="letter mt-5 whitespace-pre-wrap">{bodyText}</pre>
+            </TabsContent>
+            <TabsContent value="html">
+              <iframe
+                title="Message HTML"
+                sandbox=""
+                srcDoc={message.html || ""}
+                className="mt-5 h-[560px] w-full border border-rule bg-white"
+              />
+            </TabsContent>
+          </Tabs>
+
+          <div className="mt-8 border-t border-rule pt-6">
+            {outbound ? (
+              <p className="docket text-graphite">
+                You can only reply to mail you received.
+              </p>
+            ) : (
+              <ReplyBox onSend={props.onSendReply} />
+            )}
+          </div>
+        </div>
       </ScrollArea>
     </section>
+  );
+}
+
+function ReaderTab({
+  value,
+  disabled,
+  children,
+}: {
+  value: string;
+  disabled?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <TabsTrigger
+      value={value}
+      disabled={disabled}
+      className="spine-label h-auto flex-none px-0 pb-1 hover:text-ink data-active:text-ink"
+    >
+      {children}
+    </TabsTrigger>
   );
 }

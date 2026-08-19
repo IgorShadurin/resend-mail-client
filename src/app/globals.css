@@ -7,9 +7,10 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
-  --font-mono: "SFMono-Regular", "Cascadia Code", "Roboto Mono", ui-monospace, monospace;
-  --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-mono: var(--font-plex-mono), "SFMono-Regular", ui-monospace, monospace;
+  --font-heading: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-letter: var(--font-newsreader), ui-serif, Georgia, serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -39,18 +40,15 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --color-shell: var(--shell);
-  --color-panel: var(--panel);
-  --color-row-read: var(--row-read);
+  --color-stock: var(--stock);
+  --color-leaf: var(--leaf);
+  --color-ink: var(--ink);
+  --color-graphite: var(--graphite);
+  --color-rule: var(--rule);
+  --color-post: var(--post);
+  --color-air: var(--air);
   --color-row-hover: var(--row-hover);
   --color-row-selected: var(--row-selected);
-  --color-brand: var(--brand);
-  --color-brand-foreground: var(--brand-foreground);
-  --color-brand-subtle: var(--brand-subtle);
-  --color-brand-subtle-foreground: var(--brand-subtle-foreground);
-  --color-brand-text: var(--brand-text);
-  --color-positive: var(--positive);
-  --color-positive-foreground: var(--positive-foreground);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -61,96 +59,84 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-  --shell: #f6f8fc;
-  --panel: oklch(1 0 0);
-  --row-read: #fafafa;
-  --row-hover: #f6f8fc;
-  --row-selected: #eef4ff;
-  --brand: oklch(0.546 0.215 262.881);
-  --brand-foreground: oklch(1 0 0);
-  --brand-subtle: #d3e3fd;
-  --brand-subtle-foreground: #001d35;
-  --brand-text: oklch(0.488 0.203 262.881);
-  --positive: oklch(0.596 0.145 163.225);
-  --positive-foreground: oklch(1 0 0);
+  /* Ledger stock: a cool green-grey paper, not cream. */
+  --stock: #e6e9e4;
+  --leaf: #f7f8f5;
+  --ink: #16181a;
+  --graphite: #666b64;
+  --rule: #cdd2c9;
+  /* Two postal signals, each with exactly one job. */
+  --post: #b23a2e;
+  --air: #2a4a87;
+  --row-hover: #eef0ea;
+  --row-selected: #e2e6dd;
+
+  --background: var(--leaf);
+  --foreground: var(--ink);
+  --card: var(--leaf);
+  --card-foreground: var(--ink);
+  --popover: var(--leaf);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--leaf);
+  --secondary: var(--stock);
+  --secondary-foreground: var(--ink);
+  --muted: #dee2da;
+  --muted-foreground: var(--graphite);
+  --accent: var(--stock);
+  --accent-foreground: var(--ink);
+  --destructive: var(--post);
+  --border: var(--rule);
+  --input: var(--rule);
+  --ring: var(--air);
+  --radius: 0.125rem;
+  --sidebar: var(--stock);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--ink);
+  --sidebar-primary-foreground: var(--leaf);
+  --sidebar-accent: var(--row-hover);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--rule);
+  --sidebar-ring: var(--air);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-  --shell: oklch(0.178 0 0);
-  --panel: oklch(0.145 0 0);
-  --row-read: oklch(0.185 0 0);
-  --row-hover: oklch(0.225 0 0);
-  --row-selected: oklch(0.28 0.045 262.881);
-  --brand: oklch(0.588 0.208 262.881);
-  --brand-foreground: oklch(0.985 0 0);
-  --brand-subtle: oklch(0.32 0.062 262.881);
-  --brand-subtle-foreground: oklch(0.94 0.02 262.881);
-  --brand-text: oklch(0.77 0.12 262.881);
-  --positive: oklch(0.62 0.145 163.225);
-  --positive-foreground: oklch(0.145 0 0);
+  --stock: #131516;
+  --leaf: #1b1e1e;
+  --ink: #e8eae5;
+  --graphite: #939a92;
+  --rule: #2e3331;
+  --post: #e0705f;
+  --air: #8aa8de;
+  --row-hover: #232726;
+  --row-selected: #272c2a;
+
+  --background: var(--leaf);
+  --foreground: var(--ink);
+  --card: var(--leaf);
+  --card-foreground: var(--ink);
+  --popover: #202423;
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--stock);
+  --secondary: #242827;
+  --secondary-foreground: var(--ink);
+  --muted: #242827;
+  --muted-foreground: var(--graphite);
+  --accent: #242827;
+  --accent-foreground: var(--ink);
+  --destructive: var(--post);
+  --border: var(--rule);
+  --input: #363b39;
+  --ring: var(--air);
+  --sidebar: var(--stock);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--ink);
+  --sidebar-primary-foreground: var(--stock);
+  --sidebar-accent: var(--row-hover);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--rule);
+  --sidebar-ring: var(--air);
 }
 
 @layer base {
@@ -166,5 +152,39 @@
   }
   html.dark {
     color-scheme: dark;
+  }
+}
+
+@layer components {
+  /* Machine-written fields: addresses, ids, timestamps, counts. */
+  .docket {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: -0.01em;
+  }
+  /* The correspondent's own words. */
+  .letter {
+    font-family: var(--font-letter);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+  /* Small ruled section headings down the spine. */
+  .spine-label {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--graphite);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

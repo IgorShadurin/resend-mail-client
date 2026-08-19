@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -48,21 +47,21 @@ export function AddAccountDialog({ open, onOpenChange, onAdd }: AddAccountDialog
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Add Resend account</DialogTitle>
+          <DialogTitle>Add account</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4 py-2">
-          <label className="block space-y-2">
-            <span className="text-sm font-medium">Account name</span>
+          <label className="block">
+            <span className="spine-label block pb-1.5">Name</span>
             <Input
               value={label}
               onChange={(event) => setLabel(event.target.value)}
-              placeholder="Work support"
+              placeholder="Support inbox"
             />
           </label>
 
-          <label className="block space-y-2">
-            <span className="text-sm font-medium">Full access API key</span>
+          <label className="block">
+            <span className="spine-label block pb-1.5">Full access API key</span>
             <Input
               value={apiKey}
               onChange={(event) => setApiKey(event.target.value)}
@@ -71,8 +70,8 @@ export function AddAccountDialog({ open, onOpenChange, onAdd }: AddAccountDialog
             />
           </label>
 
-          <label className="block space-y-2">
-            <span className="text-sm font-medium">Sender address</span>
+          <label className="block">
+            <span className="spine-label block pb-1.5">Reply address</span>
             <Input
               value={fromAddress}
               onChange={(event) => setFromAddress(event.target.value)}
@@ -81,23 +80,21 @@ export function AddAccountDialog({ open, onOpenChange, onAdd }: AddAccountDialog
           </label>
 
           <p className="text-sm leading-6 text-muted-foreground">
-            Local accounts are stored in this browser. In development the key also seeds
-            a .env file when one does not exist yet. Use a verified Resend sender address
-            for replies.
+            The key stays in this browser. Replies are sent from the address above, so it
+            has to be one your Resend domain is verified to send from.
           </p>
         </div>
 
         <DialogFooter>
           <Button
-            className="cursor-pointer"
+           
             variant="outline"
             onClick={() => onOpenChange(false)}
           >
             Cancel
           </Button>
-          <Button className="cursor-pointer" onClick={submit} disabled={!apiKey.trim()}>
-            <Plus className="size-4" />
-            Add
+          <Button onClick={submit} disabled={!apiKey.trim()}>
+            Add account
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { AddAccountDialog } from "@/components/mail/add-account-dialog";
 import { ApiDetails } from "@/components/mail/api-details";
@@ -79,9 +80,15 @@ export function MailClient() {
   const activeManualSentIds = useMemo(() => (
     new Set(activeAccount ? manualSentState[activeAccount.id] || [] : [])
   ), [activeAccount, manualSentState]);
-  const unreadCount = state.mailbox === "inbox"
-    ? state.messages.filter((message) => !activeReadIds.has(message.id)).length
-    : 0;
+  // Counts are only known for the mailbox currently loaded; the spine leaves the
+  // other one blank rather than guessing at zero.
+  const mailboxCounts = {
+    inbox: state.mailbox === "inbox"
+      ? state.messages.filter((message) => !activeReadIds.has(message.id)).length
+      : null,
+    sent: state.mailbox === "sent" ? state.messages.length : null,
+  };
+  const hasSelection = Boolean(state.selectedMessage) || state.loadingMessage;
 
   useEffect(() => {
     const stored = loadStoredAccounts();
@@ -338,13 +345,13 @@ export function MailClient() {
   }
 
   return (
-    <main className="flex h-screen overflow-hidden bg-panel text-foreground">
+    <main className="flex h-dvh overflow-hidden bg-leaf text-foreground">
       <Sidebar
         accounts={state.accounts}
         activeAccountId={state.activeAccountId}
         mailbox={state.mailbox}
         loading={state.loading}
-        unreadCount={unreadCount}
+        counts={mailboxCounts}
         onSelectAccount={(id) => setState((current) => ({ ...current, activeAccountId: id }))}
         onMailboxChange={changeMailbox}
         onAddAccount={() => setAddOpen(true)}
@@ -352,6 +359,7 @@ export function MailClient() {
         onShowSettings={() => setSettingsOpen(true)}
         onRemoveAccount={removeAccount}
       />
+      <div className={cn("w-full shrink-0 md:w-[352px]", hasSelection && "hidden md:block")}>
       <MessageList
         messages={state.messages}
         selectedId={state.selectedMessage?.id}
@@ -361,8 +369,11 @@ export function MailClient() {
         manualSentIds={activeManualSentIds}
         onMarkAllRead={() => setMarkAllReadOpen(true)}
         onSelect={(id) => void selectMessage(id)}
+        onMailboxChange={changeMailbox}
+        onShowSettings={() => setSettingsOpen(true)}
       />
-      <div className="relative flex min-w-0 flex-1">
+      </div>
+      <div className={cn("relative min-w-0 flex-1", hasSelection ? "flex" : "hidden md:flex")}>
         <NoticeBanner
           error={state.error}
           notice={notice}
@@ -383,6 +394,7 @@ export function MailClient() {
             setMessageRead(state.selectedMessage.id, !activeReadIds.has(state.selectedMessage.id));
           }}
           onSendReply={reply}
+          onBack={() => setState((current) => ({ ...current, selectedMessage: null }))}
         />
       </div>
 
@@ -400,8 +412,8 @@ export function MailClient() {
       />
       <Sheet open={detailsOpen} onOpenChange={setDetailsOpen}>
         <SheetContent className="w-full p-0 sm:max-w-xl">
-          <SheetHeader className="border-b p-4">
-            <SheetTitle>API information</SheetTitle>
+          <SheetHeader className="border-b border-rule p-4">
+            <SheetTitle>Account and message record</SheetTitle>
           </SheetHeader>
           <ApiDetails accountInfo={state.accountInfo} message={state.selectedMessage} />
         </SheetContent>

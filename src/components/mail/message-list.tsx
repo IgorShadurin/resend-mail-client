@@ -1,15 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Paperclip, Search } from "lucide-react";
+import { Paperclip, Search, Settings } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
 import type { EmailSummary } from "@/lib/resend/types";
 import type { Mailbox } from "@/components/mail/types";
-import { formatDate, senderName } from "@/components/mail/format";
+import { clockTime, emailAddress, senderName } from "@/components/mail/format";
+import { cn } from "@/lib/utils";
 
 type MessageListProps = {
   messages: EmailSummary[];
@@ -20,6 +19,8 @@ type MessageListProps = {
   manualSentIds?: Set<string>;
   onMarkAllRead?: () => void;
   onSelect: (id: string) => void;
+  onMailboxChange?: (mailbox: Mailbox) => void;
+  onShowSettings?: () => void;
 };
 
 export function MessageList(props: MessageListProps) {
@@ -37,107 +38,121 @@ export function MessageList(props: MessageListProps) {
     ));
   }, [props.messages, query]);
 
+  const tally = props.loading
+    ? "checking"
+    : props.mailbox === "inbox"
+      ? `${props.messages.length} held · ${unreadCount} unread`
+      : `${props.messages.length} held`;
+
   return (
-    <section className="h-screen w-[390px] shrink-0 border-r bg-panel">
-      <header className="space-y-3 border-b px-4 py-3">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-semibold">
-              {props.mailbox === "inbox" ? "Inbox" : "Sent"}
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              {props.loading ? "Refreshing..." : `${props.messages.length} messages`}
-            </p>
-            {props.mailbox === "inbox" ? (
-              <p className="text-xs text-brand-text">
-                {unreadCount} new
-              </p>
-            ) : null}
-            {props.mailbox === "sent" ? (
-              <p className="text-xs text-positive">
-                {props.messages.filter((message) => manualSentIds.has(message.id)).length} manually sent
-              </p>
-            ) : null}
+    <section className="flex h-full w-full flex-col border-r border-rule bg-leaf">
+      <header className="border-b border-rule px-4 py-3">
+        {/* Below md the spine is gone, so the mailbox switch lives here. */}
+        <div className="mb-3 flex items-center justify-between gap-2 md:hidden">
+          <div className="flex border border-rule">
+            {(["inbox", "sent"] as const).map((box) => (
+              <button
+                key={box}
+                onClick={() => props.onMailboxChange?.(box)}
+                aria-current={props.mailbox === box ? "page" : undefined}
+                className={cn(
+                  "border-r border-rule px-3 py-1 text-[13px] last:border-r-0",
+                  props.mailbox === box ? "bg-ink font-medium text-leaf" : "text-graphite",
+                )}
+              >
+                {box === "inbox" ? "Inbox" : "Sent"}
+              </button>
+            ))}
           </div>
-          {props.mailbox === "inbox" ? (
+          <Button size="icon-sm" variant="ghost" onClick={props.onShowSettings} aria-label="Settings">
+            <Settings className="size-3.5" />
+          </Button>
+        </div>
+
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-base font-semibold tracking-tight">
+            {props.mailbox === "inbox" ? "Inbox" : "Sent"}
+          </h2>
+          {props.mailbox === "inbox" && unreadCount > 0 ? (
             <Button
-              className="cursor-pointer"
-              size="sm"
-              variant="outline"
-              disabled={unreadCount === 0 || props.loading}
+              size="xs"
+              variant="ghost"
+              className="text-graphite"
+              disabled={props.loading}
               onClick={props.onMarkAllRead}
             >
               Mark all read
             </Button>
           ) : null}
         </div>
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <p className="docket mt-0.5 text-graphite">{tally}</p>
+
+        <div className="relative mt-3">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-graphite" />
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search mail"
-            className="h-9 rounded-[8px] bg-muted pl-9"
+            placeholder="Search sender or subject"
+            aria-label="Search mail"
+            className="h-8 border-rule bg-stock pl-8 text-[13px] placeholder:text-graphite"
           />
         </div>
       </header>
 
-      <ScrollArea className="h-[calc(100vh-7.125rem)]">
-        {props.loading ? <LoadingList /> : null}
+      <ScrollArea className="flex-1">
+        {props.loading ? <LoadingRows /> : null}
+
         {!props.loading && visibleMessages.length === 0 ? (
-          <div className="p-8 text-center text-sm text-muted-foreground">
-            No messages available for this account.
-          </div>
+          <p className="px-4 py-10 text-center text-sm text-graphite">
+            {query ? "No message matches that search." : "Nothing in this mailbox yet."}
+          </p>
         ) : null}
+
         {!props.loading && visibleMessages.map((message) => {
           const unread = props.mailbox === "inbox" && !readIds.has(message.id);
           const manuallySent = props.mailbox === "sent" && manualSentIds.has(message.id);
+          const selected = message.id === props.selectedId;
+          const counterparty = props.mailbox === "sent"
+            ? emailAddress(message.to[0] || "")
+            : senderName(message.from);
+
           return (
             <button
               key={message.id}
-              className={[
-                "block w-full cursor-pointer border-b px-4 py-3 text-left hover:bg-row-hover",
-                manuallySent ? "border-l-4 border-l-positive" : "border-l-4 border-l-transparent",
-                message.id === props.selectedId ? "bg-row-selected" : unread ? "bg-panel" : "bg-row-read",
-              ].join(" ")}
               onClick={() => props.onSelect(message.id)}
+              aria-current={selected ? "true" : undefined}
+              className={cn(
+                "flex w-full items-stretch gap-3 border-b border-rule pr-3 text-left transition-colors",
+                "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+                selected ? "bg-row-selected" : "hover:bg-row-hover",
+              )}
             >
-              <div className="mb-1 flex items-center justify-between gap-3">
-                <span className={[
-                  "truncate text-sm",
-                  unread ? "font-semibold text-foreground" : "font-medium text-foreground/80",
-                ].join(" ")}
-                >
-                  {props.mailbox === "sent"
-                    ? `To: ${message.to.join(", ")}`
-                    : senderName(message.from)}
+              {/* One bit of state, one place to read it. */}
+              <span
+                aria-hidden
+                className={cn(
+                  "w-[3px] shrink-0",
+                  unread ? "bg-post" : manuallySent ? "bg-air" : "bg-transparent",
+                )}
+              />
+              <span className="min-w-0 flex-1 py-2.5">
+                <span className="flex items-baseline justify-between gap-2">
+                  <span className={cn("truncate text-[13px]", unread ? "font-semibold" : "text-graphite")}>
+                    {counterparty}
+                  </span>
+                  <span className="docket shrink-0 tabular-nums text-graphite">
+                    {clockTime(message.createdAt)}
+                  </span>
                 </span>
-                <span className={[
-                  "shrink-0 text-xs",
-                  unread ? "font-medium text-brand-text" : "text-muted-foreground",
-                ].join(" ")}
-                >
-                  {formatDate(message.createdAt)}
+                <span className="mt-0.5 flex items-center gap-1.5">
+                  <span className={cn("min-w-0 flex-1 truncate text-sm", unread ? "font-medium" : "text-foreground/75")}>
+                    {message.subject || "(no subject)"}
+                  </span>
+                  {message.attachmentsCount > 0 ? (
+                    <Paperclip className="size-3 shrink-0 text-graphite" aria-label="Has attachments" />
+                  ) : null}
                 </span>
-              </div>
-              <div className="flex items-center gap-2">
-                {unread ? <span className="size-2 shrink-0 rounded-full bg-brand" /> : null}
-                <p className={[
-                  "min-w-0 flex-1 truncate text-sm",
-                  unread ? "font-semibold text-foreground" : "text-muted-foreground",
-                ].join(" ")}
-                >
-                  {message.subject}
-                </p>
-                {unread ? <Badge variant="secondary">New</Badge> : null}
-                {manuallySent ? <Badge className="bg-positive text-positive-foreground">Manually sent</Badge> : null}
-                {message.attachmentsCount > 0 ? (
-                  <Paperclip className="size-3.5 shrink-0 text-muted-foreground" />
-                ) : null}
-              </div>
-              <p className="mt-1 truncate text-xs text-muted-foreground">
-                {message.id}
-              </p>
+              </span>
             </button>
           );
         })}
@@ -146,14 +161,13 @@ export function MessageList(props: MessageListProps) {
   );
 }
 
-function LoadingList() {
+function LoadingRows() {
   return (
-    <div className="space-y-3 p-4">
-      {Array.from({ length: 8 }).map((_, index) => (
-        <div key={index} className="space-y-2 rounded-[8px] border p-3">
-          <Skeleton className="h-4 w-3/4" />
-          <Skeleton className="h-3 w-full" />
-          <Skeleton className="h-3 w-1/2" />
+    <div aria-busy="true" aria-label="Loading messages">
+      {Array.from({ length: 7 }).map((_, index) => (
+        <div key={index} className="flex flex-col gap-2 border-b border-rule px-4 py-3.5">
+          <div className="h-2.5 w-1/3 bg-muted" />
+          <div className="h-2.5 w-3/4 bg-muted" />
         </div>
       ))}
     </div>

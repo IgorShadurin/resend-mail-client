@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -26,22 +25,21 @@ export function ReplyBox({ disabled, onSend }: ReplyBoxProps) {
   }
 
   return (
-    <div className="rounded-[8px] border bg-panel p-3">
+    <div>
+      <label className="spine-label block pb-2" htmlFor="reply-body">
+        Reply
+      </label>
       <Textarea
+        id="reply-body"
         value={text}
         onChange={(event) => setText(event.target.value)}
-        placeholder="Write a reply"
-        className="min-h-28 resize-none border-0 p-0 shadow-none focus-visible:ring-0"
+        placeholder="Write your reply"
+        className="letter min-h-32 resize-y border-rule bg-stock/50 p-3"
         disabled={disabled || sending}
       />
       <div className="mt-3 flex justify-end">
-        <Button
-          className="cursor-pointer"
-          onClick={submit}
-          disabled={disabled || sending || !text.trim()}
-        >
-          <Send className="size-4" />
-          {sending ? "Sending" : "Send"}
+        <Button size="sm" onClick={submit} disabled={disabled || sending || !text.trim()}>
+          {sending ? "Sending" : "Send reply"}
         </Button>
       </div>
     </div>

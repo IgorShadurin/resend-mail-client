@@ -1,6 +1,5 @@
 "use client";
 
-import { KeyRound, MailPlus, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 type EmptyStartProps = {
@@ -11,52 +10,24 @@ type EmptyStartProps = {
 
 export function EmptyStart({ envAvailable, onUseEnv, onAddAccount }: EmptyStartProps) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-shell px-4">
-      <section className="w-full max-w-3xl rounded-[8px] border bg-panel p-8 shadow-sm">
-        <div className="mb-8 flex items-center gap-3">
-          <div className="flex size-12 items-center justify-center rounded-[8px] bg-brand text-brand-foreground">
-            <MailPlus className="size-6" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-semibold tracking-normal">Resend Mail Client</h1>
-            <p className="text-sm text-muted-foreground">
-              Read inbound mail and reply from a Resend full access API key.
-            </p>
-          </div>
-        </div>
+    <main className="flex min-h-screen items-center justify-center bg-stock px-5 py-12">
+      <section className="w-full max-w-xl border border-rule bg-leaf px-7 py-8">
+        <h1 className="text-2xl font-semibold tracking-tight">Resend Mail</h1>
+        <p className="mt-1.5 text-sm text-graphite">
+          Read and answer the mail Resend receives for your domains.
+        </p>
 
-        <div className="grid gap-4 md:grid-cols-3">
-          <div className="rounded-[8px] border p-4">
-            <KeyRound className="mb-3 size-5 text-brand-text" />
-            <h2 className="mb-1 font-medium">Use a full key</h2>
-            <p className="text-sm leading-6 text-muted-foreground">
-              Receiving, sender domains, and replies need a Resend key with full access.
-            </p>
-          </div>
-          <div className="rounded-[8px] border p-4">
-            <ShieldCheck className="mb-3 size-5 text-positive" />
-            <h2 className="mb-1 font-medium">Local-first accounts</h2>
-            <p className="text-sm leading-6 text-muted-foreground">
-              Browser-added keys stay in local storage. Environment keys stay on the server.
-            </p>
-          </div>
-          <div className="rounded-[8px] border p-4">
-            <MailPlus className="mb-3 size-5 text-muted-foreground" />
-            <h2 className="mb-1 font-medium">Gmail-like flow</h2>
-            <p className="text-sm leading-6 text-muted-foreground">
-              Switch accounts, scan inbox, open details, and reply in one screen.
-            </p>
-          </div>
-        </div>
+        <dl className="docket mt-7 grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4 gap-y-3 border-t border-rule pt-6 leading-5">
+          <dt className="text-graphite">Needs</dt>
+          <dd>A Resend API key with full access. Receiving, domains, and sending all run through it.</dd>
+          <dt className="text-graphite">Keys</dt>
+          <dd>A key you paste here stays in this browser. A key in .env stays on the server.</dd>
+        </dl>
 
-        <div className="mt-8 flex flex-wrap gap-3">
-          {envAvailable ? (
-            <Button className="cursor-pointer" onClick={onUseEnv}>
-              Use .env account
-            </Button>
-          ) : null}
-          <Button className="cursor-pointer" variant="outline" onClick={onAddAccount}>
-            Add API key
+        <div className="mt-8 flex flex-wrap gap-2">
+          {envAvailable ? <Button onClick={onUseEnv}>Use the key in .env</Button> : null}
+          <Button variant={envAvailable ? "outline" : "default"} onClick={onAddAccount}>
+            Add account
           </Button>
         </div>
       </section>
