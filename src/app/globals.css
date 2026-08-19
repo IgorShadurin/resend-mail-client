@@ -39,6 +39,18 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-shell: var(--shell);
+  --color-panel: var(--panel);
+  --color-row-read: var(--row-read);
+  --color-row-hover: var(--row-hover);
+  --color-row-selected: var(--row-selected);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-subtle: var(--brand-subtle);
+  --color-brand-subtle-foreground: var(--brand-subtle-foreground);
+  --color-brand-text: var(--brand-text);
+  --color-positive: var(--positive);
+  --color-positive-foreground: var(--positive-foreground);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -81,6 +93,18 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  --shell: #f6f8fc;
+  --panel: oklch(1 0 0);
+  --row-read: #fafafa;
+  --row-hover: #f6f8fc;
+  --row-selected: #eef4ff;
+  --brand: oklch(0.546 0.215 262.881);
+  --brand-foreground: oklch(1 0 0);
+  --brand-subtle: #d3e3fd;
+  --brand-subtle-foreground: #001d35;
+  --brand-text: oklch(0.488 0.203 262.881);
+  --positive: oklch(0.596 0.145 163.225);
+  --positive-foreground: oklch(1 0 0);
 }
 
 .dark {
@@ -115,6 +139,18 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+  --shell: oklch(0.178 0 0);
+  --panel: oklch(0.145 0 0);
+  --row-read: oklch(0.185 0 0);
+  --row-hover: oklch(0.225 0 0);
+  --row-selected: oklch(0.28 0.045 262.881);
+  --brand: oklch(0.588 0.208 262.881);
+  --brand-foreground: oklch(0.985 0 0);
+  --brand-subtle: oklch(0.32 0.062 262.881);
+  --brand-subtle-foreground: oklch(0.94 0.02 262.881);
+  --brand-text: oklch(0.77 0.12 262.881);
+  --positive: oklch(0.62 0.145 163.225);
+  --positive-foreground: oklch(0.145 0 0);
 }
 
 @layer base {
@@ -126,5 +162,9 @@
   }
   html {
     @apply font-sans;
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
   }
 }

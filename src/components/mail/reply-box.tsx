@@ -26,7 +26,7 @@ export function ReplyBox({ disabled, onSend }: ReplyBoxProps) {
   }
 
   return (
-    <div className="rounded-[8px] border bg-white p-3">
+    <div className="rounded-[8px] border bg-panel p-3">
       <Textarea
         value={text}
         onChange={(event) => setText(event.target.value)}

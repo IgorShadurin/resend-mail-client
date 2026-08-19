@@ -338,7 +338,7 @@ export function MailClient() {
   }
 
   return (
-    <main className="flex h-screen overflow-hidden bg-white text-foreground">
+    <main className="flex h-screen overflow-hidden bg-panel text-foreground">
       <Sidebar
         accounts={state.accounts}
         activeAccountId={state.activeAccountId}

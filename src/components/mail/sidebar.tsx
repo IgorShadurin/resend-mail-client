@@ -29,14 +29,14 @@ export function Sidebar(props: SidebarProps) {
   const mailboxButtonClass = (selected: boolean) => cn(
     "h-10 w-full justify-start rounded-[8px] px-3 cursor-pointer",
     selected
-      ? "bg-[#d3e3fd] font-semibold text-[#001d35] shadow-sm hover:bg-[#d3e3fd]"
-      : "text-slate-800 hover:bg-white/80",
+      ? "bg-brand-subtle font-semibold text-brand-subtle-foreground shadow-sm hover:bg-brand-subtle"
+      : "text-foreground/85 hover:bg-panel/80",
   );
 
   return (
-    <aside className="flex h-screen w-[260px] shrink-0 flex-col border-r bg-[#f6f8fc] p-3">
+    <aside className="flex h-screen w-[260px] shrink-0 flex-col border-r bg-shell p-3">
       <div className="mb-3 flex items-center gap-2 px-2">
-        <div className="flex size-10 items-center justify-center rounded-[8px] bg-blue-600 text-white">
+        <div className="flex size-10 items-center justify-center rounded-[8px] bg-brand text-brand-foreground">
           <Inbox className="size-5" />
         </div>
         <div className="min-w-0">
@@ -66,7 +66,7 @@ export function Sidebar(props: SidebarProps) {
           )}
           <span className="flex-1 text-left">Inbox</span>
           {props.unreadCount > 0 ? (
-            <span className="rounded-full bg-blue-600 px-2 py-0.5 text-xs text-white">
+            <span className="rounded-full bg-brand px-2 py-0.5 text-xs text-brand-foreground">
               {props.unreadCount}
             </span>
           ) : null}
@@ -116,7 +116,7 @@ export function Sidebar(props: SidebarProps) {
               <button
                 className={[
                   "flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[8px] px-2 py-2 text-left text-sm",
-                  selected ? "bg-white shadow-sm" : "hover:bg-white/70",
+                  selected ? "bg-panel shadow-sm" : "hover:bg-panel/70",
                 ].join(" ")}
                 onClick={() => props.onSelectAccount(account.id)}
               >

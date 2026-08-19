@@ -38,7 +38,7 @@ export function MessageList(props: MessageListProps) {
   }, [props.messages, query]);
 
   return (
-    <section className="h-screen w-[390px] shrink-0 border-r bg-white">
+    <section className="h-screen w-[390px] shrink-0 border-r bg-panel">
       <header className="space-y-3 border-b px-4 py-3">
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -49,12 +49,12 @@ export function MessageList(props: MessageListProps) {
               {props.loading ? "Refreshing..." : `${props.messages.length} messages`}
             </p>
             {props.mailbox === "inbox" ? (
-              <p className="text-xs text-blue-700">
+              <p className="text-xs text-brand-text">
                 {unreadCount} new
               </p>
             ) : null}
             {props.mailbox === "sent" ? (
-              <p className="text-xs text-emerald-700">
+              <p className="text-xs text-positive">
                 {props.messages.filter((message) => manualSentIds.has(message.id)).length} manually sent
               </p>
             ) : null}
@@ -77,7 +77,7 @@ export function MessageList(props: MessageListProps) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search mail"
-            className="h-9 rounded-[8px] bg-[#f1f3f4] pl-9"
+            className="h-9 rounded-[8px] bg-muted pl-9"
           />
         </div>
       </header>
@@ -96,16 +96,16 @@ export function MessageList(props: MessageListProps) {
             <button
               key={message.id}
               className={[
-                "block w-full cursor-pointer border-b px-4 py-3 text-left hover:bg-[#f6f8fc]",
-                manuallySent ? "border-l-4 border-l-emerald-500" : "border-l-4 border-l-transparent",
-                message.id === props.selectedId ? "bg-[#eef4ff]" : unread ? "bg-white" : "bg-[#fafafa]",
+                "block w-full cursor-pointer border-b px-4 py-3 text-left hover:bg-row-hover",
+                manuallySent ? "border-l-4 border-l-positive" : "border-l-4 border-l-transparent",
+                message.id === props.selectedId ? "bg-row-selected" : unread ? "bg-panel" : "bg-row-read",
               ].join(" ")}
               onClick={() => props.onSelect(message.id)}
             >
               <div className="mb-1 flex items-center justify-between gap-3">
                 <span className={[
                   "truncate text-sm",
-                  unread ? "font-semibold text-slate-950" : "font-medium text-slate-700",
+                  unread ? "font-semibold text-foreground" : "font-medium text-foreground/80",
                 ].join(" ")}
                 >
                   {props.mailbox === "sent"
@@ -114,23 +114,23 @@ export function MessageList(props: MessageListProps) {
                 </span>
                 <span className={[
                   "shrink-0 text-xs",
-                  unread ? "font-medium text-blue-700" : "text-muted-foreground",
+                  unread ? "font-medium text-brand-text" : "text-muted-foreground",
                 ].join(" ")}
                 >
                   {formatDate(message.createdAt)}
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                {unread ? <span className="size-2 shrink-0 rounded-full bg-blue-600" /> : null}
+                {unread ? <span className="size-2 shrink-0 rounded-full bg-brand" /> : null}
                 <p className={[
                   "min-w-0 flex-1 truncate text-sm",
-                  unread ? "font-semibold text-slate-950" : "text-muted-foreground",
+                  unread ? "font-semibold text-foreground" : "text-muted-foreground",
                 ].join(" ")}
                 >
                   {message.subject}
                 </p>
                 {unread ? <Badge variant="secondary">New</Badge> : null}
-                {manuallySent ? <Badge className="bg-emerald-600">Manually sent</Badge> : null}
+                {manuallySent ? <Badge className="bg-positive text-positive-foreground">Manually sent</Badge> : null}
                 {message.attachmentsCount > 0 ? (
                   <Paperclip className="size-3.5 shrink-0 text-muted-foreground" />
                 ) : null}

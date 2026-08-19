@@ -24,7 +24,7 @@ type MessageViewProps = {
 export function MessageView(props: MessageViewProps) {
   if (props.loading) {
     return (
-      <section className="flex h-screen flex-1 items-center justify-center bg-white">
+      <section className="flex h-screen flex-1 items-center justify-center bg-panel">
         <Loader2 className="size-6 animate-spin text-muted-foreground" />
       </section>
     );
@@ -32,9 +32,9 @@ export function MessageView(props: MessageViewProps) {
 
   if (!props.message) {
     return (
-      <section className="flex h-screen flex-1 items-center justify-center bg-white p-8">
+      <section className="flex h-screen flex-1 items-center justify-center bg-panel p-8">
         <div className="max-w-sm text-center">
-          <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-[8px] bg-[#f1f3f4]">
+          <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-[8px] bg-muted">
             <Mail className="size-7 text-muted-foreground" />
           </div>
           <h2 className="mb-2 text-lg font-semibold">Select a message</h2>
@@ -49,7 +49,7 @@ export function MessageView(props: MessageViewProps) {
   const bodyText = previewText(props.message.text, props.message.html);
 
   return (
-    <section className="flex h-screen flex-1 flex-col bg-white">
+    <section className="flex h-screen flex-1 flex-col bg-panel">
       <header className="flex min-h-16 items-center justify-between gap-4 border-b px-6">
         <div className="min-w-0">
           <h1 className="truncate text-xl font-semibold">{props.message.subject}</h1>
@@ -60,7 +60,7 @@ export function MessageView(props: MessageViewProps) {
                 : `From ${senderName(props.message.from)}`}
             </p>
             {props.isManuallySent ? (
-              <Badge className="shrink-0 bg-emerald-600">Manually sent</Badge>
+              <Badge className="shrink-0 bg-positive text-positive-foreground">Manually sent</Badge>
             ) : null}
           </div>
         </div>
@@ -125,7 +125,7 @@ export function MessageView(props: MessageViewProps) {
                 </TabsTrigger>
               </TabsList>
               <TabsContent value="text">
-                <pre className="mt-4 whitespace-pre-wrap rounded-[8px] bg-white text-sm leading-7">
+                <pre className="mt-4 whitespace-pre-wrap rounded-[8px] bg-panel text-sm leading-7">
                   {bodyText}
                 </pre>
               </TabsContent>
@@ -134,7 +134,7 @@ export function MessageView(props: MessageViewProps) {
                   title="Email HTML body"
                   sandbox=""
                   srcDoc={props.message.html || ""}
-                  className="mt-4 h-[520px] w-full rounded-[8px] border bg-white"
+                  className="mt-4 h-[520px] w-full rounded-[8px] border bg-panel"
                 />
               </TabsContent>
             </Tabs>

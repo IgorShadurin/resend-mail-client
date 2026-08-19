@@ -11,10 +11,10 @@ type EmptyStartProps = {
 
 export function EmptyStart({ envAvailable, onUseEnv, onAddAccount }: EmptyStartProps) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f6f8fc] px-4">
-      <section className="w-full max-w-3xl rounded-[8px] border bg-white p-8 shadow-sm">
+    <main className="flex min-h-screen items-center justify-center bg-shell px-4">
+      <section className="w-full max-w-3xl rounded-[8px] border bg-panel p-8 shadow-sm">
         <div className="mb-8 flex items-center gap-3">
-          <div className="flex size-12 items-center justify-center rounded-[8px] bg-blue-600 text-white">
+          <div className="flex size-12 items-center justify-center rounded-[8px] bg-brand text-brand-foreground">
             <MailPlus className="size-6" />
           </div>
           <div>
@@ -27,21 +27,21 @@ export function EmptyStart({ envAvailable, onUseEnv, onAddAccount }: EmptyStartP
 
         <div className="grid gap-4 md:grid-cols-3">
           <div className="rounded-[8px] border p-4">
-            <KeyRound className="mb-3 size-5 text-blue-600" />
+            <KeyRound className="mb-3 size-5 text-brand-text" />
             <h2 className="mb-1 font-medium">Use a full key</h2>
             <p className="text-sm leading-6 text-muted-foreground">
               Receiving, sender domains, and replies need a Resend key with full access.
             </p>
           </div>
           <div className="rounded-[8px] border p-4">
-            <ShieldCheck className="mb-3 size-5 text-emerald-600" />
+            <ShieldCheck className="mb-3 size-5 text-positive" />
             <h2 className="mb-1 font-medium">Local-first accounts</h2>
             <p className="text-sm leading-6 text-muted-foreground">
               Browser-added keys stay in local storage. Environment keys stay on the server.
             </p>
           </div>
           <div className="rounded-[8px] border p-4">
-            <MailPlus className="mb-3 size-5 text-slate-700" />
+            <MailPlus className="mb-3 size-5 text-muted-foreground" />
             <h2 className="mb-1 font-medium">Gmail-like flow</h2>
             <p className="text-sm leading-6 text-muted-foreground">
               Switch accounts, scan inbox, open details, and reply in one screen.
