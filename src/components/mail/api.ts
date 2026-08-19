@@ -37,6 +37,16 @@ export async function loadEnvAccount(): Promise<EnvAccountResponse> {
   return response.json();
 }
 
+export async function saveEnvAccount(account: {
+  apiKey: string;
+  fromAddress?: string;
+}): Promise<{ written: boolean }> {
+  return postJson<{ written: boolean }>("/api/env-account", {
+    apiKey: account.apiKey,
+    fromAddress: account.fromAddress ?? "",
+  });
+}
+
 export async function loadAccountInfo(account: MailAccount): Promise<AccountInfo> {
   return postJson<AccountInfo>("/api/resend/account", {
     account: toAccountRequest(account),

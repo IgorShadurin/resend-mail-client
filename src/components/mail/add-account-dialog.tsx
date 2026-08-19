@@ -81,8 +81,9 @@ export function AddAccountDialog({ open, onOpenChange, onAdd }: AddAccountDialog
           </label>
 
           <p className="text-sm leading-6 text-muted-foreground">
-            Local accounts are stored in this browser only. Use a verified Resend sender
-            address for replies.
+            Local accounts are stored in this browser. In development the key also seeds
+            a .env file when one does not exist yet. Use a verified Resend sender address
+            for replies.
           </p>
         </div>
 

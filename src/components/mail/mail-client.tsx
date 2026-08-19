@@ -10,6 +10,7 @@ import {
   loadInbox,
   loadMessage,
   loadSent,
+  saveEnvAccount,
   sendReply,
 } from "@/components/mail/api";
 import { EmptyStart } from "@/components/mail/empty-start";
@@ -199,6 +200,17 @@ export function MailClient() {
   }
 
   function addAccount(account: MailAccount) {
+    if (account.apiKey) {
+      // Seeds .env for server-side use; the route leaves an existing file alone.
+      void saveEnvAccount({
+        apiKey: account.apiKey,
+        fromAddress: account.fromAddress,
+      })
+        .then((result) => {
+          if (result.written) void loadEnvAccount().then(setEnvAccount).catch(() => {});
+        })
+        .catch(() => {});
+    }
     setState((current) => ({
       ...current,
       accounts: [...current.accounts, account],
